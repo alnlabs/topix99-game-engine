@@ -1,347 +1,99 @@
-\# 🎮 topix99-game-engine
-\# Complete Development Blueprint (Phases \+ Tech Stack \+ Requirements \+ Expectations)
+# Topix99 Game Engine 🎮
 
-## 📦 Library Usage
+A **Headless, Server-Side Rendering (SSR) Game Engine** designed for building interactive live-stream games (YouTube, Twitch).
+It handles the heavy lifting: **Rendering** (Cairo), **Streaming** (GStreamer/RTMP), **Input** (Chat), and **State** (Redis).
 
-This engine is designed to be used as a library.
+You just write the **Game Logic**.
 
-### Installation
+> **Note:** This project has been migrated to a pure Python implementation.
+
+## 🚀 How to Use
+
+### Prerequisites
+- Python 3.10+
+- GStreamer (installed via Homebrew on macOS: `brew install gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly`)
+- PyGObject, PyCairo (installed via pip)
+
+### Setup
+1. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Ensure GStreamer is installed (macOS):
+   ```bash
+   brew install gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly
+   ```
+
+### Running the Engine
+Use the provided wrapper script to handle environment variables automatically:
+
 ```bash
-npm install topix99-game-engine
+./run_python.sh
 ```
 
-### Quick Start
-```javascript
-import { engine, eventBus } from 'topix99-game-engine';
+This will:
+- Configure GStreamer paths.
+- Start the Game Loop.
+- Stream to the configured `RTMP_URL` (set in `run_python.sh` or `.env`).
 
-// Listen for events
-eventBus.on('round:start', (data) => console.log('Round Started!', data));
+## 🧩 Architecture
 
-// Start the engine
-await engine.start();
+- **Engine (`src/core/engine.py`)**: The main orchestrator. Handles lifecycle and input.
+- **Renderer (`src/render/renderer.py`)**: The Visuals. Uses PyCairo to draw frames.
+- **Streamer (`src/stream/streamer.py`)**: Handles the GStreamer pipeline.
+- **RoundManager**: Manages game state (Active, Idle, Intermission).
+
+## 🎮 How to Create a New Game
+
+Check out `examples/simple_game.py` for a minimal starting point.
+
+To create your own game:
+
+1.  **Import Core Modules**:
+    ```python
+    from core.engine import engine
+    from render.renderer import renderer
+    from stream.streamer import streamer
+    from input.chat_ingestion import ChatIngestion
+    ```
+
+2.  **Define Game Logic**:
+    Create your loop and update the `renderer` state. The engine handles the heavy lifting.
+
+3.  **Handle Input**:
+    Use `ChatIngestion` with a callback function to process messages.
+
+4.  **Run**:
+    Start the components and loop while `engine.is_running`.
+
+**Example:**
+```python
+# See examples/simple_game.py for full code
+def game_loop():
+    # ... setup ...
+    while engine.is_running:
+        # Update Visuals
+        renderer.update_state(question="My Game Question")
+        
+        # Render & Stream
+        frame = renderer.render_frame()
+        streamer.push_frame(frame)
+        
+        # ... timing control ...
 ```
 
-See [examples/basic_usage.js](examples/basic_usage.js) for a complete example.
-
-\---
-
-\# 🧭 PROJECT VISION
-
-topix99-game-engine is a live interactive broadcasting engine for YouTube-based competitive games.
-
-It includes:
-
-• Shared Core Engine    
-• Shared Template System    
-• Individual Game Modules    
-• GStreamer Streaming Integration    
-• Redis-backed State    
-• Multi-environment Support    
-• Admin Control Panel (Phase 4\)  
-
-Goal:  
-Build a scalable, reusable live interactive platform.
-
-\---
-
----
-
-# 🏗 GLOBAL TECH STACK
-
-## Runtime  
-• Node.js (LTS)  
-• JavaScript (ES Modules)
-
-## Rendering
-• PixiJS (Headless WebGL via `gl` / `canvas`)
-• Browser-less Server-Side Rendering (No Puppeteer/Electron for overlay)
-• Direct Raw Buffer -> GStreamer Pipe
-• Fixed 30 FPS loop
-
-## Streaming  
-• Native GStreamer  
-• x264 encoding  
-• RTMP → YouTube Live
-
-\#\# State  
-• Redis  
-• ioredis client  
-• Sorted Sets for leaderboard
-
-\#\# Chat  
-• YouTube Live Chat API  
-• Rate limiting \+ Anti-spam
-
-\#\# Logging  
-• Pino  
-• Structured logs
-
-\#\# Process Manager  
-• PM2 (production)  
-• Nodemon (local)
-
-\#\# Admin Panel (P4)  
-Backend:  
-• Node.js \+ Express/Fastify
-
-Frontend:  
-• Next.js  
-• TailwindCSS
-
-\---
-
-\# 🌍 ENVIRONMENT STRUCTURE
-
-Production:  
-• Redis DB 0  
-• Real stream key  
-• Strict anti-spam  
-• GStreamer enabled  
-• PM2 cluster mode
-
-Staging:  
-• Redis DB 1  
-• Test stream key  
-• Debug logs enabled  
-• GStreamer enabled
-
-Local:  
-• Redis DB 2 or in-memory  
-• No GStreamer  
-• Mock chat  
-• Dev mode enabled
-
-Environment must be isolated.  
-No cross-database reads allowed.
-
-\---
-
-\# 🟢 PHASE 1 — Core Development (P1)
-
-\#\# Objective  
-Build shared engine foundation.
-
-\#\# Scope
-
-• Round lifecycle manager  
-• Timer system  
-• Event bus  
-• Answer parser (2IN / IN2 only)  
-• Strict validation engine  
-• Score engine  
-• Redis integration  
-• Chat ingestion  
-• Anti-spam \+ rate limiting  
-• GStreamer basic pipeline  
-• Logging  
-• Health monitoring  
-• Environment guard system
-
-\#\# Requirements
-
-• Must run without UI polish  
-• Must validate input strictly (no spaces)  
-• Must isolate environments  
-• Must handle crash recovery  
-• Must reconnect stream automatically
-
-\#\# Deliverable
-
-Engine can:  
-• Start a session  
-• Accept answers  
-• Validate format  
-• Update leaderboard  
-• Stream minimal overlay
-
-Expectation:  
-Stable base ready for visual layer.
-
-\---
-
-\# 🟡 PHASE 2 — Template Development (P2)
-
-\#\# Objective  
-Build shared overlay & visual system.
-
-\#\# Scope
-
-• Overlay layout system  
-• Leaderboard UI  
-• Recent winners display  
-• Instruction panel (always visible)  
-• Timer bar  
-• Basic animations  
-• Theme configuration  
-• Template JSON structure
-
-\#\# Requirements
-
-• UI must be template-driven  
-• UI must read-only from engine state  
-• No game logic inside templates  
-• 30 FPS stable rendering
-
-\#\# Deliverable
-
-Engine \+ Template can:  
-• Display leaderboard live  
-• Show winners  
-• Show instructions  
-• Render visual events
-
-Expectation:  
-Reusable visual system across all games.
-
-\---
-
-\# 🔵 PHASE 3 — First Game (World Map Match) (P3)
-
-\#\# Objective  
-Implement first complete game.
-
-\#\# Scope
-
-• Country data source  
-• Item-to-country mapping  
-• Round generation logic  
-• Country highlight animation  
-• Difficulty scaling  
-• Game-specific validation  
-• Round progression
-
-\#\# Requirements
-
-• Must use core engine only  
-• Must not directly access Redis  
-• Must follow strict answer parser  
-• Must integrate with template UI
-
-\#\# Deliverable
-
-Fully playable live game:  
-• Accepts 2IN / IN2  
-• Highlights correct country  
-• Updates leaderboard  
-• Streams to YouTube Live
-
-Expectation:  
-Public-ready MVP.
-
-\---
-
-\# 🟣 PHASE 4 — Admin Panel (P4)
-
-\#\# Objective  
-Visual control & automation layer.
-
-\#\# Backend Scope
-
-• Stream start/stop  
-• Game selector  
-• Template selector  
-• Scheduler (time-based start/stop)  
-• Session duration control  
-• Leaderboard reset  
-• Logs viewer  
-• YouTube metadata management:  
-   \- Title  
-   \- Description  
-   \- Tags  
-   \- Keywords  
-   \- Thumbnail  
-   \- Poster
-
-\#\# Frontend Scope
-
-• Dashboard  
-• Game control panel  
-• Scheduler UI  
-• Logs screen  
-• Environment selector  
-• YouTube configuration panel
-
-\#\# Requirements
-
-• Authentication required  
-• Production safety checks  
-• Action logging  
-• Stream key protection  
-• Confirmation for stop-live
-
-\#\# Deliverable
-
-Fully controllable live broadcasting platform.
-
-Expectation:  
-No CLI control needed.  
-Visual management only.
-
-\---
-
-\# 🏗 INFRASTRUCTURE REQUIREMENTS
-
-Minimum Production Server:
-
-• 4 CPU cores  
-• 8GB RAM recommended  
-• Linux (Ubuntu)  
-• Stable internet upload (15+ Mbps)
-
-Redis:  
-• Dedicated instance preferred
-
-Backup:  
-• Automatic restart via PM2  
-• Stream auto-reconnect enabled
-
-\---
-
-\# 🔐 SECURITY REQUIREMENTS
-
-• Environment guard at boot  
-• Stream key never logged  
-• Separate OAuth for prod/staging  
-• Admin authentication mandatory  
-• Log admin actions
-
-\---
-
-\# 🚀 PERFORMANCE EXPECTATIONS
-
-Target:
-
-• Stable 30 FPS  
-• \<150ms internal processing latency  
-• Zero leaderboard cross-environment mixing  
-• Stream auto recovery \<10 seconds  
-• No memory leak after 24h runtime
-
-\---
-
-\# 🧠 PLATFORM MATURITY PATH
-
-After P4, system becomes:
-
-Live Engine  
-\+  
-Reusable Templates  
-\+  
-Game Plugin System  
-\+  
-Admin Control Center  
-\+  
-Environment Isolation  
-\+  
-Scalable Architecture
-
-\---
-
-\# 🎯 FINAL EXPECTATION
-
-After completing all 4 phases:
-
-topix99-game-engine becomes a  
-Production-grade Live Interactive Broadcasting Platform  
-capable of running 24/7 automated competitive games  
-with full visual and administrative control.  
+## 🛠 Configuration
+Set these Environment Variables in `.env` or before running:
+
+| Variable | Description |
+| :--- | :--- |
+| `RTMP_URL` | Your YouTube Ingestion URL |
+| `TOPIX_TOPIC_ID` | (Optional) Auto-fetch questions from Topix API |
+| `TOPIX_API_TOKEN` | (Required for API) |
+
+## 📦 Dependencies
+- **System**: `gstreamer`, `ffmpeg` (must be installed on OS)
+- **Python**: `PyGObject`, `pycairo`, `requests`, `redis`
+
+## License
+MIT

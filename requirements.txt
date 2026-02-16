@@ -1,0 +1,6 @@
+PyGObject
+pycairo
+redis
+requests
+python-dotenv
+playwright
